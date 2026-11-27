@@ -40,6 +40,11 @@ a { color: inherit; text-decoration: none; }
 button { font: inherit; cursor: pointer; border: 0; background: none; color: inherit; }
 input { font: inherit; border: 0; outline: 0; }
 
+/* Atribut hidden harus SELALU menyembunyikan elemen.
+   Tanpa aturan ini, elemen yang punya "display: flex" tetap tampil
+   walaupun diberi atribut hidden. */
+[hidden] { display: none !important; }
+
 /* ---------- 3. KOMPONEN UMUM ---------- */
 
 /* Pembungkus: membatasi lebar konten dan memberi jarak kiri-kanan */
@@ -310,7 +315,191 @@ input { font: inherit; border: 0; outline: 0; }
   margin-top: -12px;
 }
 
-/* ---------- 10. RESPONSIF ----------
+/* ---------- 10. DROPDOWN, PENCARIAN & STATUS KOSONG ---------- */
+
+/* Dropdown: wrapper dibuat "relative" supaya menu (absolute) menempel padanya */
+.dropdown { position: relative; }
+
+.dropdown__toggle { font-weight: 500; }
+
+.dropdown__menu {
+  display: none;                      /* tersembunyi secara default */
+  position: absolute;
+  top: calc(100% + 6px);              /* tepat di bawah tombol + jarak 6px */
+  left: 0;
+  min-width: 100%;
+  z-index: 10;                        /* tampil di atas elemen lain */
+  padding: 6px;
+  list-style: none;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+}
+.dropdown__menu--right { left: auto; right: 0; }   /* menu rata kanan */
+
+/* Menu tampil saat JavaScript menambahkan class "is-open" */
+.dropdown.is-open .dropdown__menu { display: block; }
+
+.dropdown__menu button {
+  width: 100%;
+  padding: 8px 14px;
+  text-align: left;
+  white-space: nowrap;
+  border-radius: 4px;
+}
+.dropdown__menu button:hover { background: var(--bg); }
+.dropdown__menu button.is-selected { font-weight: 600; }
+
+/* Trending searches bisa diklik */
+.trending-item { cursor: pointer; }
+.trending-item:hover { text-decoration: underline; }
+
+/* Pesan saat hasil pencarian kosong */
+.empty {
+  padding: 60px 0;
+  text-align: center;
+  color: var(--muted);
+}
+
+/* ---------- 11. FOTO, TOMBOL SUKA & STATUS ---------- */
+
+/* Foto: position relative supaya tombol suka (absolute) menempel di pojok foto.
+   Warna gradasi punya nilai cadangan (#e6e3dc) kalau --a / --b tidak diisi. */
+.photo {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(160deg, var(--a, #e6e3dc), var(--b, #cfcac0));
+}
+/* Gambar asli mengisi penuh kotak foto; object-fit: cover memotong sisa agar tidak gepeng */
+.photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Tombol suka: bulat, di pojok kanan atas, muncul saat kartu di-hover */
+.like {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  font-size: 18px;
+  line-height: 1;
+  opacity: 0;
+  transition: opacity 0.2s, transform 0.2s;
+}
+.card:hover .like,
+.like:focus-visible,
+.like.is-liked { opacity: 1; }          /* selalu terlihat kalau sudah disukai */
+.like:hover { transform: scale(1.1); }
+.like.is-liked { color: var(--accent); }
+
+/* Layar sentuh tidak punya hover, jadi tombol selalu ditampilkan */
+@media (hover: none) {
+  .like { opacity: 1; }
+}
+
+/* Pesan status memuat / gagal */
+.status {
+  padding: 16px 0;
+  text-align: center;
+  color: var(--muted);
+}
+.status.is-error { color: var(--accent); }
+
+/* Tombol yang sedang nonaktif (saat memuat) */
+.btn:disabled { opacity: 0.6; cursor: progress; }
+
+/* Kartu koleksi bisa diklik */
+.collection { cursor: pointer; }
+.collection:hover h3 { text-decoration: underline; }
+
+/* ---------- 12. NAVBAR PENGGUNA & MODAL LOGIN ---------- */
+
+/* Nama pengguna + tombol Log out */
+.user {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  font-weight: 500;
+}
+
+/* Modal: lapisan penuh layar (fixed) yang memusatkan kotak di tengah */
+.modal {
+  position: fixed;
+  inset: 0;                 /* sama dengan top/right/bottom/left: 0 */
+  z-index: 100;             /* di atas semua elemen lain */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(20, 24, 22, 0.55);   /* latar gelap transparan */
+}
+.modal__box {
+  position: relative;       /* berada di atas backdrop */
+  width: 100%;
+  max-width: 400px;
+  padding: 32px;
+  background: var(--bg);
+  border-radius: 12px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+}
+.modal__close {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  font-size: 28px;
+  line-height: 1;
+  color: var(--muted);
+}
+.modal__title {
+  margin-bottom: 20px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 34px;
+}
+
+/* Formulir */
+.auth-form { display: flex; flex-direction: column; gap: 14px; }
+.auth-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.auth-form input {
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+}
+.auth-form input:focus { border-color: var(--dark); }
+.auth-form .btn { margin-top: 6px; }
+.form-error { font-size: 13px; color: var(--accent); }
+
+/* Tautan pindah mode di bawah formulir */
+.modal__switch {
+  margin-top: 18px;
+  text-align: center;
+  color: var(--muted);
+}
+.modal__switch button {
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+/* ---------- 13. RESPONSIF ----------
    @media = aturan yang hanya berlaku di lebar layar tertentu. */
 @media (max-width: 1024px) {
   .gallery { column-count: 3; }
